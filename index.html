@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="جدول الضرب" />
+  <title>جدول الضرب - لعبة تعليمية</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: #0F172A;
+      color: #F8FAFC;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      user-select: none;
+    }
+    .container { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 16px; }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1E293B; padding: 14px 20px; border-radius: 20px;
+      border: 2px solid #334155;
+    }
+    .title { font-size: 1.5rem; font-weight: 900; color: #FACC15; }
+    .scores { display: flex; gap: 12px; }
+    .score-box {
+      padding: 6px 16px; border-radius: 14px; font-size: 1.25rem; font-weight: 900;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .score-correct { background: #064E3B; color: #34D399; border: 2px solid #10B981; }
+    .score-wrong { background: #7F1D1D; color: #FCA5A5; border: 2px solid #EF4444; }
+    .game-card {
+      background: #1E293B; border-radius: 28px; padding: 24px 20px;
+      border: 3px solid #3B82F6; text-align: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    }
+    .question {
+      font-size: 3.6rem; font-weight: 900; color: #FFFFFF;
+      letter-spacing: 2px; margin-bottom: 16px; direction: ltr;
+    }
+    .answer-display {
+      width: 100%; height: 76px; background: #0F172A; border: 3px solid #64748B;
+      border-radius: 18px; font-size: 2.8rem; font-weight: 900; color: #38BDF8;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px; transition: all 0.2s;
+    }
+    .answer-display.correct { border-color: #10B981; background: #064E3B; color: #34D399; }
+    .answer-display.wrong { border-color: #EF4444; background: #7F1D1D; color: #FCA5A5; }
+    .feedback {
+      min-height: 44px; font-size: 1.35rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 14px; margin-bottom: 16px; padding: 6px 12px;
+    }
+    .feedback.correct { background: #10B981; color: #052E16; }
+    .feedback.wrong { background: #EF4444; color: #FFFFFF; }
+    .keypad {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; direction: ltr;
+    }
+    .key {
+      height: 68px; border: none; border-radius: 18px; font-family: 'Cairo', sans-serif;
+      font-size: 2rem; font-weight: 900; cursor: pointer;
+      background: #334155; color: #F8FAFC;
+      box-shadow: 0 5px 0 #1E293B; transition: transform 0.08s;
+    }
+    .key:active { transform: translateY(4px); box-shadow: none; }
+    .key-clear { background: #DC2626; color: #FFF; font-size: 1.4rem; }
+    .key-submit { background: #16A34A; color: #FFF; font-size: 1.5rem; }
+    .history-section {
+      background: #1E293B; border-radius: 22px; padding: 16px;
+      border: 2px solid #334155;
+    }
+    .history-title { font-size: 1.2rem; font-weight: 800; color: #94A3B8; margin-bottom: 10px; }
+    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+    .history-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 16px; border-radius: 14px; font-size: 1.2rem; font-weight: 800;
+    }
+    .history-item.ok { background: rgba(16, 185, 129, 0.15); border: 1px solid #10B981; color: #6EE7B7; }
+    .history-item.no { background: rgba(239, 68, 68, 0.15); border: 1px solid #EF4444; color: #FCA5A5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title">✖️ جدول الضرب</div>
+      <div class="scores">
+        <div class="score-box score-correct">✓ <span id="correctCount">0</span></div>
+        <div class="score-box score-wrong">✕ <span id="wrongCount">0</span></div>
+      </div>
+    </div>
+
+    <div class="game-card">
+      <div class="question" id="questionText">3 × 4</div>
+      <div class="answer-display" id="answerDisplay">؟</div>
+      <div class="feedback" id="feedbackText">اكتب الإجابة واضغط تأكيد</div>
+
+      <div class="keypad">
+        <button class="key" onclick="pressNum('1')">1</button>
+        <button class="key" onclick="pressNum('2')">2</button>
+        <button class="key" onclick="pressNum('3')">3</button>
+        <button class="key" onclick="pressNum('4')">4</button>
+        <button class="key" onclick="pressNum('5')">5</button>
+        <button class="key" onclick="pressNum('6')">6</button>
+        <button class="key" onclick="pressNum('7')">7</button>
+        <button class="key" onclick="pressNum('8')">8</button>
+        <button class="key" onclick="pressNum('9')">9</button>
+        <button class="key key-clear" onclick="clearInput()">مسح</button>
+        <button class="key" onclick="pressNum('0')">0</button>
+        <button class="key key-submit" onclick="checkAnswer()">تأكيد</button>
+      </div>
+    </div>
+
+    <div class="history-section">
+      <div class="history-title">سجل الإجابات السابقة:</div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+    }
+
+    let a = 0, b = 0, currentInput = '', correct = 0, wrong = 0, locked = false;
+
+    function newQuestion() {
+      a = Math.floor(Math.random() * 11) + 2;
+      b = Math.floor(Math.random() * 11) + 2;
+      currentInput = '';
+      locked = false;
+      document.getElementById('questionText').textContent = `${a} × ${b}`;
+      const disp = document.getElementById('answerDisplay');
+      disp.textContent = '؟';
+      disp.className = 'answer-display';
+      const fb = document.getElementById('feedbackText');
+      fb.textContent = 'اكتب الإجابة واضغط تأكيد';
+      fb.className = 'feedback';
+    }
+
+    function pressNum(n) {
+      if (locked || currentInput.length >= 3) return;
+      currentInput += n;
+      document.getElementById('answerDisplay').textContent = currentInput;
+    }
+
+    function clearInput() {
+      if (locked) return;
+      currentInput = '';
+      document.getElementById('answerDisplay').textContent = '؟';
+    }
+
+    function checkAnswer() {
+      if (locked || currentInput === '') return;
+      locked = true;
+      const userVal = parseInt(currentInput, 10);
+      const rightVal = a * b;
+      const disp = document.getElementById('answerDisplay');
+      const fb = document.getElementById('feedbackText');
+      const list = document.getElementById('historyList');
+      const item = document.createElement('div');
+
+      if (userVal === rightVal) {
+        correct++;
+        document.getElementById('correctCount').textContent = correct;
+        disp.className = 'answer-display correct';
+        fb.textContent = `أحسنت! الإجابة صحيحة (${rightVal})`;
+        fb.className = 'feedback correct';
+        item.className = 'history-item ok';
+        item.innerHTML = `<span dir="ltr">${a} × ${b} = ${userVal}</span><span>✓ صحيح</span>`;
+      } else {
+        wrong++;
+        document.getElementById('wrongCount').textContent = wrong;
+        disp.className = 'answer-display wrong';
+        fb.textContent = `خطأ! الإجابة الصحيحة هي ${rightVal}`;
+        fb.className = 'feedback wrong';
+        item.className = 'history-item no';
+        item.innerHTML = `<span dir="ltr">${a} × ${b} = ${userVal} (الصحيح: ${rightVal})</span><span>✕ خطأ</span>`;
+      }
+
+      list.prepend(item);
+      setTimeout(newQuestion, 1400);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9') pressNum(e.key);
+      else if (e.key === 'Backspace' || e.key === 'Delete') clearInput();
+      else if (e.key === 'Enter') checkAnswer();
+    });
+
+    newQuestion();
+  </script>
+</body>
+</html>
